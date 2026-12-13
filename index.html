@@ -375,13 +375,10 @@
                 <i data-lucide="moon" width="16" height="16" id="themeIconMoon"></i>
             </button>
 
-            <button id="settingsBtn" class="btn btn-line" style="padding:7px 14px;font-size:13px">
-                <i data-lucide="settings" width="13" height="13"></i>
-                <span class="hidden sm:inline">Settings</span>
-            </button>
-            <button class="sm:hidden btn btn-line" style="padding:7px 10px" onclick="toggleMobileTab()">
-                <i data-lucide="layout-dashboard" width="14" height="14"></i>
-            </button>
+            <button id="settingsBtn" class="hidden"></button>
+                <button class="sm:hidden btn btn-line" style="padding:7px 10px" onclick="toggleMobileTab()">
+                    <i data-lucide="layout-dashboard" width="14" height="14"></i>
+                </button>
         </div>
     </div>
 </nav>
@@ -413,10 +410,6 @@
                         <button onclick="showPage('dashboard')" class="btn btn-teal">
                             <i data-lucide="layout-dashboard" width="15" height="15"></i>
                             Buka Dashboard
-                        </button>
-                        <button id="heroSettingsBtn" class="btn btn-line">
-                            <i data-lucide="key-round" width="15" height="15"></i>
-                            Konfigurasi
                         </button>
                     </div>
                     <div class="stats-strip" style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule)">
@@ -741,40 +734,15 @@
 </div><!-- /page-dashboard -->
 
 
-<!-- ── MODAL ── -->
-<div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4"
-     style="background:rgba(0,0,0,.65);backdrop-filter:blur(10px)">
-    <div id="modalOverlay" class="absolute inset-0"></div>
-    <div class="panel relative z-10 w-full max-w-sm card overflow-hidden">
-        <div style="padding:20px 24px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between">
-            <div style="display:flex;align-items:center;gap:10px">
-                <i data-lucide="settings" width="17" height="17" style="color:var(--teal)"></i>
-                <span style="font-size:15px;font-weight:600">API Settings</span>
-            </div>
-            <button id="closeModal" style="color:var(--muted)" class="theme-btn">
-                <i data-lucide="x" width="15" height="15"></i>
-            </button>
-        </div>
-        <div style="padding:24px;display:flex;flex-direction:column;gap:16px">
-            <div>
-                <label style="font-size:12px;font-weight:600;color:var(--sub);display:block;margin-bottom:8px">Auth Token</label>
-                <input type="text" id="authTokenInput" placeholder="Blynk auth token"
-                       class="input" style="width:100%;padding:10px 14px">
-                <p style="font-size:11px;color:var(--muted);margin-top:7px">Stored locally. Default token dari ESP32 sudah terisi.</p>
-            </div>
-            <div style="background:var(--bg3);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;align-items:flex-start;gap:10px">
-                <i data-lucide="info" width="14" height="14" style="color:var(--teal);margin-top:2px;flex-shrink:0"></i>
-                <p style="font-size:12px;color:var(--sub);line-height:1.6">Token dari Blynk Console &rarr; Device Info.</p>
-            </div>
-        </div>
-        <div style="padding:16px 24px;border-top:1px solid var(--rule);display:flex;gap:10px">
-            <button id="cancelBtn" class="btn btn-line" style="flex:1;justify-content:center;border-radius:10px">Cancel</button>
-            <button id="saveTokenBtn" class="btn btn-teal" style="flex:1;justify-content:center;border-radius:10px">
-                <i data-lucide="check" width="14" height="14"></i> Save Token
-            </button>
-        </div>
-    </div>
-</div>
+<!-- hidden modal placeholder (not shown) -->
+<div id="settingsModal" class="hidden"></div>
+<div id="modalOverlay"></div>
+<input type="hidden" id="authTokenInput">
+<button id="saveTokenBtn" class="hidden"></button>
+<button id="cancelBtn" class="hidden"></button>
+<button id="closeModal" class="hidden"></button>
+<button id="settingsBtn" class="hidden"></button>
+<button id="heroSettingsBtn" class="hidden"></button>
 
 <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2"></div>
 
@@ -862,39 +830,6 @@ window.showToast = function(msg, type) {
         setTimeout(() => t.remove(), 200); }, 3200);
 };
 
-/* ── modal ── */
-function openModal() {
-    const tk = typeof getAuthToken === 'function' ? getAuthToken() : null;
-    const inp = document.getElementById('authTokenInput');
-    if (tk && inp) inp.value = tk;
-    document.getElementById('settingsModal').classList.remove('hidden');
-    lucide.createIcons();
-    if (inp) setTimeout(() => inp.focus(), 80);
-}
-function closeModal() {
-    document.getElementById('settingsModal').classList.add('hidden');
-    const inp = document.getElementById('authTokenInput');
-    if (inp) inp.value = '';
-}
-function saveToken() {
-    const inp = document.getElementById('authTokenInput');
-    if (!inp) return;
-    const tk = inp.value.trim();
-    if (!tk) { window.showToast('Token tidak boleh kosong', 'warning'); return; }
-    if (tk.length < 20) { window.showToast('Token minimal 20 karakter', 'error'); return; }
-    if (typeof saveAuthToken === 'function') saveAuthToken(tk);
-    closeModal();
-    window.showToast('Token tersimpan — menghubungkan…', 'success');
-    if (typeof app !== 'undefined' && app.restart) app.restart();
-}
-
-document.getElementById('settingsBtn').addEventListener('click', openModal);
-document.getElementById('heroSettingsBtn').addEventListener('click', openModal);
-document.getElementById('closeModal').addEventListener('click', closeModal);
-document.getElementById('cancelBtn').addEventListener('click', closeModal);
-document.getElementById('modalOverlay').addEventListener('click', closeModal);
-document.getElementById('saveTokenBtn').addEventListener('click', saveToken);
-document.getElementById('authTokenInput').addEventListener('keypress', e => { if (e.key === 'Enter') saveToken(); });
 document.getElementById('feedBtn').addEventListener('click', () => { if (typeof app !== 'undefined') app.triggerFeed(); });
 
 if (typeof app !== 'undefined' && !app.isInitialized) app.init();
